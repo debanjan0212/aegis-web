@@ -1,0 +1,7 @@
+# Only what the build needs is handed to Docker. Everything else stays out, .env.local with the session key included.
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!src
