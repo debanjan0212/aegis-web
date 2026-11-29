@@ -23,6 +23,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Stay on Node.js 24, the long-term line. The image the console runs on is fixed to 24 by its name,
+      # so the image it is built with must not move to another line by itself.
+      - dependency-name: "library/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
