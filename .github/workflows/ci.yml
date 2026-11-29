@@ -73,6 +73,10 @@ jobs:
           exit-code: "1"
       - name: Drive the console in Chrome, running from that image
         run: make -C aegis-web e2e-image
+      - name: Build for amd64 and arm64, the way publishing does, without pushing
+        run: |
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 aegis-web
       - name: Keep the screenshots and the test report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
