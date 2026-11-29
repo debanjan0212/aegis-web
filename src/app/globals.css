@@ -1,0 +1,494 @@
+/* The Aegis console. It shares its look with the Themis dashboard: near-black with a teal haze, glass panels,
+   and light that carries meaning. Amber is a person who can change things. Ice blue is looking only. Red is a problem.
+   Sora for text, JetBrains Mono for the small labels. Both fonts are served from this site. */
+
+@import "tailwindcss";
+
+@theme {
+  --color-void: #03060a;
+  --color-ink: #e6f0f4;
+  --color-mute: #7c919c;
+  --color-amber: #ffb54a;
+  --color-ice: #58d5ff;
+  --color-mint: #5cf2c0;
+  --color-held: #ff4f6e;
+  --color-line: rgb(130 205 230 / 0.11);
+  --color-line-hi: rgb(130 205 230 / 0.26);
+  --font-sans: "Sora Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font: 300 15px / 1.55 var(--font-sans);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 650px at 12% -8%, rgb(24 96 118 / 0.26), transparent 62%),
+    radial-gradient(900px 620px at 108% 4%, rgb(112 70 210 / 0.13), transparent 60%),
+    radial-gradient(900px 600px at 55% 118%, rgb(255 140 50 / 0.08), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgb(130 205 230 / 0.05) 1px, transparent 0) 0 0 / 26px 26px,
+    var(--color-void);
+  background-attachment: fixed;
+}
+
+h1 {
+  font-size: 1.8rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--color-amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---- small labels: the names of panels and table columns */
+.label {
+  font: 500 0.68rem / 1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+/* ---- glass panel */
+.panel {
+  border-radius: 18px;
+  padding: 1.15rem 1.3rem 1.3rem;
+  background: linear-gradient(180deg, rgb(24 38 50 / 0.6), rgb(9 16 23 / 0.62));
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(14px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 24px 60px -36px rgb(0 0 0 / 0.95);
+}
+
+/* ---- top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgb(3 6 10 / 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.brand::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-amber);
+  background: radial-gradient(circle, var(--color-amber) 0 2.5px, transparent 3px);
+  box-shadow:
+    0 0 12px rgb(255 181 74 / 0.55),
+    inset 0 0 6px rgb(255 181 74 / 0.5);
+}
+
+.brand small {
+  font: 400 0.68rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--color-mute);
+}
+
+.capsule {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgb(16 27 36 / 0.6);
+  border: 1px solid var(--color-line);
+}
+
+.capsule a {
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  font-weight: 400;
+  font-size: 0.88rem;
+  color: var(--color-mute);
+  transition:
+    color 200ms,
+    background 200ms;
+}
+
+.capsule a:hover {
+  color: var(--color-ink);
+}
+
+.capsule a[aria-current="page"] {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, rgb(88 213 255 / 0.16), rgb(88 213 255 / 0.05));
+  box-shadow:
+    inset 0 0 0 1px rgb(88 213 255 / 0.28),
+    0 0 18px -4px rgb(88 213 255 / 0.45);
+}
+
+/* ---- access marks. A ring that glows amber can change things. A dashed ice ring can look. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.mark::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.mark.admin {
+  color: var(--color-amber);
+}
+
+.mark.read {
+  color: var(--color-ice);
+}
+
+.mark.read::before {
+  border-style: dashed;
+}
+
+.mark.none {
+  color: var(--color-mute);
+}
+
+.mark.none::before {
+  box-shadow: none;
+}
+
+/* ---- buttons. One solid button on a screen: the thing a person came to do. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #1a1206;
+  background: var(--color-amber);
+  box-shadow: 0 0 26px -6px rgb(255 181 74 / 0.75);
+  cursor: pointer;
+  transition:
+    transform 120ms,
+    box-shadow 200ms;
+}
+
+.button:hover {
+  box-shadow: 0 0 34px -4px rgb(255 181 74 / 0.9);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.button.quiet {
+  padding: 0.34rem 0.85rem;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--color-ink);
+  background: rgb(16 27 36 / 0.6);
+  border: 1px solid var(--color-line-hi);
+  box-shadow: none;
+}
+
+.button.quiet:hover {
+  border-color: var(--color-ice);
+  box-shadow: 0 0 18px -6px rgb(88 213 255 / 0.6);
+}
+
+/* ---- form fields */
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field input[type="text"],
+.field input[type="email"] {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  color: var(--color-ink);
+  background: rgb(3 6 10 / 0.55);
+  border: 1px solid var(--color-line-hi);
+}
+
+.field input::placeholder {
+  color: rgb(124 145 156 / 0.6);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-line-hi);
+  background: rgb(88 213 255 / 0.06);
+}
+
+.choice input {
+  accent-color: var(--color-amber);
+}
+
+/* ---- the people table */
+.people {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.people th {
+  text-align: left;
+  padding: 0 0.9rem 0.7rem 0;
+}
+
+.people td {
+  padding: 0.7rem 0.9rem 0.7rem 0;
+  border-top: 1px solid var(--color-line);
+  vertical-align: middle;
+}
+
+.people td:last-child,
+.people th:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.people .button {
+  white-space: nowrap;
+}
+
+/* On a phone each person is a small card: who they are on the left, access and status on the right,
+   and the buttons on a line of their own. */
+@media (width < 40rem) {
+  .people tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.8rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .people tbody tr:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .people td {
+    padding: 0;
+    border: 0;
+  }
+
+  .people td:first-child {
+    grid-row: span 2;
+  }
+
+  .people td:nth-child(2),
+  .people td:nth-child(3) {
+    justify-self: end;
+  }
+
+  .people td:last-child {
+    grid-column: 1 / -1;
+    margin-top: 0.6rem;
+  }
+
+  .people td:last-child:not(:has(button)) {
+    display: none;
+  }
+}
+
+/* ---- the family list on the overview page. The same lit and hollow dots as the map on the sign-in page. */
+.family {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.9rem 1.2rem;
+}
+
+.family li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.6rem;
+  align-items: baseline;
+}
+
+.family li::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-ice);
+  box-shadow: 0 0 8px rgb(88 213 255 / 0.9);
+}
+
+.family li.planned::before {
+  background: none;
+  border: 1.4px solid var(--color-mute);
+  box-shadow: none;
+}
+
+.family li.planned {
+  color: var(--color-mute);
+}
+
+.family small {
+  grid-column: 2;
+  font: 400 0.72rem var(--font-mono);
+  color: var(--color-mute);
+}
+
+.notice {
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgb(92 242 192 / 0.3);
+  background: rgb(92 242 192 / 0.07);
+  color: var(--color-mint);
+}
+
+.notice.problem {
+  border-color: rgb(255 79 110 / 0.35);
+  background: rgb(255 79 110 / 0.07);
+  color: var(--color-held);
+}
+
+/* ---- the instrument on the sign-in page: the Aegis family, each product on its orbit.
+   The dashed bands turn slowly. The products and their names stay still so they can be read. */
+.instrument {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.instrument circle,
+.instrument line {
+  fill: none;
+}
+
+.instrument .orbit {
+  stroke: var(--color-line-hi);
+  stroke-width: 1;
+}
+
+.instrument .band {
+  stroke: var(--color-amber);
+  stroke-width: 5;
+  stroke-opacity: 0.3;
+  stroke-dasharray: 2 3 9 3 1 5 22 4 3 3 1 9 44 6;
+}
+
+.instrument .ticks {
+  stroke: var(--color-ice);
+  stroke-width: 6;
+  stroke-opacity: 0.2;
+  stroke-dasharray: 1 6.2;
+}
+
+.instrument .turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turn 160s linear infinite;
+}
+
+.instrument .turn.back {
+  animation-duration: 220s;
+  animation-direction: reverse;
+}
+
+.instrument .core {
+  fill: var(--color-amber);
+  filter: drop-shadow(0 0 14px rgb(255 181 74 / 0.8));
+}
+
+.instrument .core-ring {
+  stroke: var(--color-amber);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 8px rgb(255 181 74 / 0.6));
+}
+
+.instrument .station {
+  fill: var(--color-ice);
+  filter: drop-shadow(0 0 7px rgb(88 213 255 / 0.9));
+}
+
+.instrument .station.planned {
+  fill: var(--color-void);
+  stroke: var(--color-mute);
+  stroke-width: 1.4;
+  filter: none;
+}
+
+/* The dark outline keeps a name readable where an orbit passes behind it. */
+.instrument text {
+  font: 400 15px var(--font-sans);
+  fill: var(--color-ink);
+  paint-order: stroke;
+  stroke: var(--color-void);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.instrument text.what {
+  font: 400 10.5px var(--font-mono);
+  fill: var(--color-mute);
+}
+
+.instrument .planned-name {
+  fill: var(--color-mute);
+}
+
+.instrument .arrive {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arrive 1400ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument .turn,
+  .instrument .arrive {
+    animation: none;
+  }
+}
