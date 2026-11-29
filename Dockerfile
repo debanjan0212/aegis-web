@@ -5,7 +5,7 @@
 
 # The build runs on the processor of the machine doing the build, whatever processor the image is for.
 # What it produces is JavaScript, so the same files serve amd64 and arm64.
-FROM --platform=$BUILDPLATFORM docker.io/library/node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
