@@ -186,6 +186,11 @@ test("a change waits for an admin: the reader who asked cannot approve it, the a
   await expect(reader.getByTestId("status")).toHaveText("Waiting for an admin");
   await expect(reader.locator(".approval")).toContainText("kubernetes.restart_deployment namespace=demo name=hello");
   await expect(reader.locator(".approval")).toContainText("Only an admin can approve or refuse it");
+  await expect(reader.getByTestId("risk")).toHaveText("Medium risk45 of 100");
+  await expect(reader.locator(".reasons li")).toHaveText([
+    "+20kubernetes.restart_deployment starts at 20",
+    "+25only one copy runs, so there is nothing to take over while it changes",
+  ]);
   await expect(reader.getByRole("button", { name: "Approve" })).toHaveCount(0);
 
   await admin.goto(reader.url());

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AgentsProblem, readRun } from "@/lib/agents";
-import { askedBy, inProgress, type Recorded, STATUS, stepName, wantedBy } from "@/lib/ask-rules";
+import { askedBy, inProgress, type Recorded, RISK, STATUS, stepName, wantedBy } from "@/lib/ask-rules";
 import { requireUser } from "@/lib/auth";
 import { decideRun } from "../../ask/actions";
 import { Refresher } from "./refresher";
@@ -78,8 +78,22 @@ export default async function RunPage({
               .map(([name, value]) => `${name}=${String(value)}`)
               .join(" ")}
           </p>
-          <p className="mt-2 text-sm text-mute">
-            Risk: {wanted.risk}. You approve exactly this call. If anything in it changes, the approval no longer fits.
+          <p className={`risk ${wanted.risk} mt-4`} data-testid="risk">
+            <strong>{RISK[wanted.risk]}</strong>
+            {wanted.score !== null && <span>{wanted.score} of 100</span>}
+          </p>
+          {wanted.reasons.length > 0 && (
+            <ul className="reasons mt-2">
+              {wanted.reasons.map((reason) => (
+                <li key={reason.why}>
+                  <span>+{reason.points}</span>
+                  {reason.why}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-sm text-mute">
+            You approve exactly this call. If anything in it changes, the approval no longer fits.
           </p>
           <ul className="checks mt-4">
             {wanted.checks.map((check) => (

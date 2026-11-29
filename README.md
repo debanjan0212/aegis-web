@@ -146,6 +146,7 @@ With `AGENTS_URL` empty the console works as before and shows no Ask.
 - **Ask** appears in the top bar for anyone in a group. Ask something, and the run's page opens.
 - The page keeps itself up to date while the run is working or waiting. Nobody has to reload.
 - A reader who asks for a change sees it waiting, with no button. An admin sees **Approve** and **Refuse**.
+- The card says how risky the change is, for example "Medium risk, 45 of 100", and lists each reason with its points.
 - "Record intact" says nobody edited the run's record after it was written.
 - The console adds no rights of its own. Each call carries your own sign-in, and the agent service and the flight
   recorder decide what you may do. A hidden button is not a rule; they check again.

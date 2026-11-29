@@ -69,7 +69,40 @@ describe("the change a run is waiting on", () => {
     const found = wantedBy(
       recorded("waiting_for_a_person", [older, step("decision"), step("approval_wanted", wanted)]),
     );
-    expect(found).toEqual({ ...wanted, checks: [] });
+    expect(found).toEqual({ ...wanted, score: null, reasons: [], checks: [] });
+  });
+
+  it("carries the score and the reasons the agent service worked out", () => {
+    const reasons = [
+      { points: 20, why: "kubernetes.restart_deployment starts at 20" },
+      { points: 25, why: "only one copy runs, so there is nothing to take over while it changes" },
+    ];
+    const found = wantedBy(
+      recorded("waiting_for_a_person", [step("approval_wanted", { ...wanted, score: 45, reasons })]),
+    );
+    expect(found).toMatchObject({ risk: "medium", score: 45, reasons });
+  });
+
+  it("shows a risk word it does not know as high, and drops a score or reasons that are not what they should be", () => {
+    for (const risk of ["none", "LOW", "low hidden", "", 3, undefined]) {
+      const odd = step("approval_wanted", { ...wanted, risk, score: 250, reasons: "none at all" });
+      expect(wantedBy(recorded("waiting_for_a_person", [odd]))).toMatchObject({
+        risk: "high",
+        score: null,
+        reasons: [],
+      });
+    }
+    const mixed = [{ points: 20, why: "kept" }, { points: "20", why: "no" }, { why: "no points" }, null, "text"];
+    const long = Array.from({ length: 40 }, (_, n) => ({ points: 1.4, why: `reason ${n} ${"x".repeat(400)}` }));
+    const found = wantedBy(
+      recorded("waiting_for_a_person", [
+        step("approval_wanted", { ...wanted, risk: "low", reasons: [...mixed, ...long] }),
+      ]),
+    );
+    expect(found?.risk).toBe("low");
+    expect(found?.reasons).toHaveLength(12);
+    expect(found?.reasons[0]).toEqual({ points: 20, why: "kept" });
+    expect(found?.reasons[1]).toEqual({ points: 1, why: `reason 0 ${"x".repeat(400)}`.slice(0, 200) });
   });
 
   it("is nothing unless the run is waiting right now", () => {
