@@ -85,11 +85,7 @@ The Aegis console. People sign in here once, through Keycloak. An admin invites 
    make start
    ```
 
-7. Run it as a container. Every new version is published as `ghcr.io/debanjan0212/aegis-web:<version>`, for amd64 and arm64. `make image` builds the same image on your machine as `aegis-web:local`. The container needs these settings. On a cluster, [aegis-deploy](https://github.com/debanjan0212/aegis-deploy) installs it next to Keycloak.
-
-   ```bash
-   docker run --rm --read-only -p 3000:3000 -e SESSION_SECRET="$(openssl rand -hex 32)" ghcr.io/debanjan0212/aegis-web:0.1.0
-   ```
+7. Run it as a container. Every new version is published as `ghcr.io/debanjan0212/aegis-web:<version>`, for amd64 and arm64, and `make image` builds the same image on your machine as `aegis-web:local`. On a cluster, [aegis-deploy](https://github.com/debanjan0212/aegis-deploy) installs it next to Keycloak. The container needs no writable files, and these settings:
 
    | Setting            | What it is                                                                                         | Default                                               |
    | ------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
