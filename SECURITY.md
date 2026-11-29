@@ -31,6 +31,15 @@ Every response:
 - `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers, and no header that names the framework.
 - Fonts are served by the console. A page makes no request to any other site.
 
+The container image:
+
+- It runs on a base image that holds Node.js and nothing else: no shell and no package manager. The user is not root.
+- It needs no writable files. CI runs the browser tests against it with a read-only file system.
+- Only the files the build needs are handed to Docker, so `.env.local` cannot end up in an image.
+- Both base images are pinned to an exact build, and packages are installed without their install scripts.
+- CI fails on any known vulnerability in the image that has a fix.
+- A version is published once and never replaced. Each published image carries a signed statement of the workflow and commit that built it. Check one with `gh attestation verify oci://ghcr.io/debanjan0212/aegis-web:<version> --repo debanjan0212/aegis-web`.
+
 In the repository:
 
 - `.env.local`, which holds the session key, is ignored by Git.
@@ -45,5 +54,6 @@ On every pull request, `ci` runs the browser tests against a real Keycloak and `
 - The session cookie holds the person's tokens. They are encrypted, and anyone who has `SESSION_SECRET` can read them. Changing the key signs everyone out. There is no rotation with two keys yet.
 - Nothing limits how often one person can press Send invite. Keycloak's own limits are the only brake.
 - In development mode (`make dev`) the policy allows inline styles and `eval`, because the Next.js development tools need them. The built console does not.
-- The console has only been run on a laptop over plain http. Running it behind https on a cluster is not in this repository yet, and the `Strict-Transport-Security` header is left to whatever serves https in front of it.
+- The console has only been reached over plain http on localhost. Serving it on https under a real address is not set up yet, and the `Strict-Transport-Security` header is left to whatever serves https in front of it.
+- The arm64 image is built in CI and never started there. The tests run the amd64 one.
 - Branch protection on `main` is set in the repository settings by the owner, not from code.
