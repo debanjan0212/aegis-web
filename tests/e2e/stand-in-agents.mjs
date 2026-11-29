@@ -50,6 +50,11 @@ function ask(asker, question) {
       risk: "medium",
     };
     wanted.fingerprint = createHash("sha256").update(JSON.stringify(wanted)).digest("hex");
+    wanted.score = 45;
+    wanted.reasons = [
+      { points: 20, why: "kubernetes.restart_deployment starts at 20" },
+      { points: 25, why: "only one copy runs, so there is nothing to take over while it changes" },
+    ];
     wanted.checks = [{ check: "Nothing protected is touched", ok: true, detail: "nothing" }];
     add(recorded, "tool_call", "kubernetes.restart_deployment namespace=demo name=hello");
     add(recorded, "verdict", "needs a person");

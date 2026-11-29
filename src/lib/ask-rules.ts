@@ -27,14 +27,25 @@ export type Recorded = { run: Run; events: Step[]; intact: boolean };
 
 export type Check = { check: string; ok: boolean; detail: string };
 
+export type Risk = "low" | "medium" | "high";
+
+/** One thing that makes the change riskier, and the points it adds. Worked out by janus-change-risk in the agent service. */
+export type Reason = { points: number; why: string };
+
 /** What an admin is asked to approve: exactly this tool with exactly these arguments. */
 export type Wanted = {
   fingerprint: string;
   tool: string;
   arguments: Record<string, unknown>;
-  risk: string;
+  risk: Risk;
+  /** 0 to 100. Null when the agent service is an older one that sends only the word. */
+  score: number | null;
+  reasons: Reason[];
   checks: Check[];
 };
+
+export const RISK: Record<Risk, string> = { low: "Low risk", medium: "Medium risk", high: "High risk" };
+const MAX_REASONS = 12;
 
 export const RUN_ID = /^[A-Za-z0-9_-]{1,64}$/;
 export const FINGERPRINT = /^[0-9a-f]{64}$/;
@@ -88,9 +99,23 @@ export function wantedBy(recorded: Recorded): Wanted | null {
     fingerprint: data.fingerprint,
     tool: String(data.tool ?? ""),
     arguments: (data.arguments as Record<string, unknown>) ?? {},
-    risk: String(data.risk ?? "high"),
+    // A word this page does not know is shown as high: better to make a person look twice than to wave a change through.
+    risk: data.risk === "low" || data.risk === "medium" ? data.risk : "high",
+    score: typeof data.score === "number" && data.score >= 0 && data.score <= 100 ? Math.round(data.score) : null,
+    reasons: reasonsIn(data.reasons),
     checks: Array.isArray(data.checks) ? (data.checks as Check[]) : [],
   };
+}
+
+function reasonsIn(value: unknown): Reason[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (one): one is Reason =>
+        typeof one === "object" && one !== null && typeof one.points === "number" && typeof one.why === "string",
+    )
+    .slice(0, MAX_REASONS)
+    .map((one) => ({ points: Math.round(one.points), why: one.why.slice(0, 200) }));
 }
 
 /** Who asked, by name when the record has one. */
