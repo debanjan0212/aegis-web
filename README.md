@@ -85,7 +85,7 @@ The Aegis console. People sign in here once, through Keycloak. An admin invites 
    make start
    ```
 
-7. Put it on a server. Build with `make build`, copy the folder `.next/standalone`, and start it with `node server.js` and these settings. There is no container image yet.
+7. Run it as a container. Every new version is published as `ghcr.io/debanjan0212/aegis-web:<version>`, for amd64 and arm64, and `make image` builds the same image on your machine as `aegis-web:local`. On a cluster, [aegis-deploy](https://github.com/debanjan0212/aegis-deploy) installs it next to Keycloak. The container needs no writable files, and these settings:
 
    | Setting            | What it is                                                                                         | Default                                               |
    | ------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -139,14 +139,16 @@ src/instrumentation.ts        checks the settings when the server starts
 tests/unit/                   tests that need nothing running
 tests/e2e/console.spec.ts     the whole story in Chrome, against a real Keycloak
 AGENTS.md                     written by `next dev`. It tells AI coding tools to read the Next.js docs in node_modules
+Dockerfile                    the container image: built with Node.js, run on an image with no shell
 Makefile                      every command
 ```
 
 ## Check your changes
 
 ```bash
-make check   # lint, type-check, unit tests, package audit, build
-make e2e     # the browser tests. Needs `make up` in aegis-deploy and Google Chrome
+make check       # lint, type-check, unit tests, package audit, build
+make e2e         # the browser tests. Needs `make up` in aegis-deploy and Google Chrome
+make e2e-image   # the same tests against the container image. Needs Docker on Linux
 ```
 
 `make e2e` creates a new admin with the users script from aegis-deploy, then does what people do: sets a password from the invite email, signs in, invites a reader, checks the reader cannot manage people, changes access, renews a token, and signs out. It uses `example.com` addresses, the mail catcher, and passwords made up for that run. CI runs both commands on every pull request and keeps the screenshots.
@@ -156,7 +158,6 @@ make e2e     # the browser tests. Needs `make up` in aegis-deploy and Google Chr
 - Tenants. Organizations are switched on in the realm, and nothing in the console uses them yet.
 - Pages for the products. Overview lists the family, and none of them is wired in.
 - Removing or switching off a person from the console.
-- A container image, and the install through Argo CD.
 - People management on Okta or Microsoft Entra.
 - Paging on People. It shows the first 500.
 

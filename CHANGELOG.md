@@ -7,3 +7,4 @@
 - Overview: who you are, your access, and the Aegis family
 - People, for admins: invite someone, resend an invite, move someone between `admin` and `read`
 - Browser tests that run the whole story against a real Keycloak
+- A container image: no shell, not root, read-only files, built for amd64 and arm64, published to ghcr.io with a signed build statement

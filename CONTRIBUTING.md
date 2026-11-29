@@ -13,3 +13,4 @@ Rules for a change here:
 - No inline `style` attributes and no inline scripts. The security policy blocks them.
 - A new rule about access comes with a step in `tests/e2e/console.spec.ts` that proves it in the browser.
 - New packages need a reason in the pull request. Versions are exact, and the lock file is committed.
+- A change that should reach a cluster raises `version` in `package.json`. The image for a version is published once and never replaced.

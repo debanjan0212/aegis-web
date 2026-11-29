@@ -19,7 +19,8 @@ export default defineConfig({
     trace: process.env.CI ? "off" : "retain-on-failure",
   },
   webServer: {
-    command: "npm start",
+    // `make e2e-image` puts the console's container here, so the same tests run against the image.
+    command: process.env.E2E_SERVER ?? "npm start",
     url: "http://localhost:3000/sign-in",
     // Always its own console, started with the key above. Stop `make dev` first.
     reuseExistingServer: false,

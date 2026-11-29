@@ -16,6 +16,13 @@ updates:
       # These types follow the oldest Node.js the console runs on (engines in package.json), not the newest release.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+  # the two base images in the Dockerfile, which are pinned to an exact build
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
