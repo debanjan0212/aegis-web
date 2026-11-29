@@ -18,12 +18,25 @@ export default defineConfig({
     // A trace records what was typed, passwords included, so none is kept where the report is uploaded.
     trace: process.env.CI ? "off" : "retain-on-failure",
   },
-  webServer: {
-    // `make e2e-image` puts the console's container here, so the same tests run against the image.
-    command: process.env.E2E_SERVER ?? "npm start",
-    url: "http://localhost:3000/sign-in",
-    // Always its own console, started with the key above. Stop `make dev` first.
-    reuseExistingServer: false,
-    env: { HOSTNAME: "127.0.0.1", SESSION_SECRET: process.env.E2E_SESSION_SECRET },
-  },
+  webServer: [
+    {
+      // `make e2e-image` puts the console's container here, so the same tests run against the image.
+      command: process.env.E2E_SERVER ?? "npm start",
+      url: "http://localhost:3000/sign-in",
+      // Always its own console, started with the key above. Stop `make dev` first.
+      reuseExistingServer: false,
+      env: {
+        HOSTNAME: "127.0.0.1",
+        SESSION_SECRET: process.env.E2E_SESSION_SECRET,
+        AGENTS_URL: "http://127.0.0.1:8089",
+        CLIO_URL: "http://127.0.0.1:8089",
+      },
+    },
+    {
+      // In place of the agent service and the flight recorder. See the top of the file for what it does and does not prove.
+      command: "node tests/e2e/stand-in-agents.mjs",
+      url: "http://127.0.0.1:8089/healthz",
+      reuseExistingServer: false,
+    },
+  ],
 });

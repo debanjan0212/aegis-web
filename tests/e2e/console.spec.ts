@@ -162,6 +162,70 @@ test("a reader who sends the admin's own invite request by hand still creates no
   expect(await emailsTo(INTRUDER)).toHaveLength(0);
 });
 
+test("a reader asks the agents a question and reads the answer and every step", async () => {
+  await reader.getByRole("navigation").getByRole("link", { name: "Ask" }).click();
+  await reader.getByLabel("Your question").fill("What is running in the demo namespace?");
+  await reader.getByRole("button", { name: "Ask" }).click();
+  await reader.waitForURL("**/runs/r-*");
+
+  await expect(reader.getByTestId("status")).toHaveText("Answered");
+  await expect(reader.getByTestId("answer")).toContainText("hello-6f7d9c-abcde");
+  await expect(reader.getByTestId("intact")).toHaveText("Record intact");
+  await expect(reader.locator(".steps li")).toHaveCount(7);
+  await expect(reader.locator(".steps li").first()).toContainText("What is running in the demo namespace?");
+  await expect(reader.getByText("Asked by")).toContainText("Asked by");
+  await reader.screenshot(shot("run-answered"));
+});
+
+test("a change waits for an admin: the reader who asked cannot approve it, the admin can", async () => {
+  await reader.goto("/ask");
+  await reader.getByLabel("Your question").fill("Please restart hello in demo");
+  await reader.getByRole("button", { name: "Ask" }).click();
+  await reader.waitForURL("**/runs/r-*");
+
+  await expect(reader.getByTestId("status")).toHaveText("Waiting for an admin");
+  await expect(reader.locator(".approval")).toContainText("kubernetes.restart_deployment namespace=demo name=hello");
+  await expect(reader.locator(".approval")).toContainText("Only an admin can approve or refuse it");
+  await expect(reader.getByRole("button", { name: "Approve" })).toHaveCount(0);
+
+  await admin.goto(reader.url());
+  await admin.screenshot(shot("run-waiting"));
+  await admin.getByRole("button", { name: "Approve" }).click();
+  await expect(admin.getByText("Approved. The change is being made now.")).toBeVisible();
+  await expect(admin.getByTestId("status")).toHaveText("Answered");
+  await expect(admin.locator(".steps li.decision")).toContainText("go");
+
+  // The reader never reloaded. Their page was asking again by itself while the run could still change.
+  await expect(reader.getByTestId("status")).toHaveText("Answered");
+  await expect(reader.getByTestId("answer")).toContainText("after it was approved");
+});
+
+test("an admin refuses a change, and the questions asked so far are listed", async () => {
+  await admin.goto("/ask");
+  await admin.getByLabel("Your question").fill("restart hello again");
+  await admin.getByRole("button", { name: "Ask" }).click();
+  await admin.waitForURL("**/runs/r-*");
+  await admin.getByRole("button", { name: "Refuse" }).click();
+  await expect(admin.getByText("Refused. Nothing was changed.")).toBeVisible();
+  await expect(admin.getByTestId("status")).toHaveText("Refused by an admin");
+  await expect(admin.getByRole("button", { name: "Approve" })).toHaveCount(0);
+
+  await admin.goto("/ask");
+  await expect(admin.locator(".runs li")).toHaveCount(3);
+  await expect(admin.locator(".runs li").first()).toContainText("restart hello again");
+  await expect(admin.locator(".runs li").first()).toContainText("Refused by an admin");
+  await admin.screenshot(shot("ask"));
+
+  // A run that does not exist gets the console's own "nothing here" page, which must not style itself inline:
+  // the content security policy refuses that, and the page Next.js brings does it.
+  const missing = await admin.context().request.get("/runs/r-no-such-run");
+  expect(missing.status()).toBe(404);
+  const page = await missing.text();
+  expect(page).toContain("Nothing here");
+  expect(page).not.toMatch(/ style="/);
+  await admin.goto("/people");
+});
+
 test("an admin changes someone's access", async () => {
   const row = admin.getByRole("row", { name: READER });
   await row.getByRole("button", { name: "Make admin" }).click();

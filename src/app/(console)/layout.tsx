@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NavLink } from "@/components/nav-link";
 import { currentSession, requireUser } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { clearSession } from "@/lib/cookies";
 import { endSessionUrl } from "@/lib/oidc";
 
@@ -25,6 +26,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
           </p>
           <nav className="capsule" aria-label="Sections">
             <NavLink href="/overview">Overview</NavLink>
+            {config().agentsUrl && user.role && <NavLink href="/ask">Ask</NavLink>}
             {user.role === "admin" && <NavLink href="/people">People</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-4">
