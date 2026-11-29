@@ -230,7 +230,8 @@ h1 {
 }
 
 .field input[type="text"],
-.field input[type="email"] {
+.field input[type="email"],
+.field textarea {
   width: 100%;
   padding: 0.55rem 0.8rem;
   border-radius: 10px;
@@ -239,7 +240,13 @@ h1 {
   border: 1px solid var(--color-line-hi);
 }
 
-.field input::placeholder {
+.field textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
   color: rgb(124 145 156 / 0.6);
 }
 
@@ -490,5 +497,140 @@ h1 {
   .instrument .turn,
   .instrument .arrive {
     animation: none;
+  }
+}
+
+/* ---- asking the agents: the list of runs, a run's state, its steps, and a change waiting for an admin */
+.runs {
+  display: grid;
+}
+
+.runs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.4rem 1.2rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.runs time {
+  font-size: 0.82rem;
+  color: var(--color-mute);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  color: var(--color-ice);
+}
+
+.state::before {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentcolor;
+  box-shadow: 0 0 10px currentcolor;
+}
+
+.state.waiting_for_a_person {
+  color: var(--color-amber);
+}
+
+.state.done {
+  color: var(--color-mint);
+}
+
+.state.refused,
+.state.failed {
+  color: var(--color-held);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .state.running::before {
+    animation: working 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes working {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 0.2rem;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.55rem 0 0.55rem 0.9rem;
+  border-left: 2px solid var(--color-line-hi);
+  font-size: 0.92rem;
+}
+
+.steps .what {
+  color: var(--color-mute);
+}
+
+.steps .answer {
+  border-left-color: var(--color-mint);
+}
+
+.steps .approval_wanted,
+.steps .decision {
+  border-left-color: var(--color-amber);
+}
+
+.steps .error {
+  border-left-color: var(--color-held);
+}
+
+.steps .tool_result p,
+.steps .tool_call p {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.approval {
+  border-color: rgb(255 181 74 / 0.45);
+}
+
+.checks li {
+  padding: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.checks li::before {
+  content: "ok";
+  display: inline-block;
+  width: 3.2rem;
+  color: var(--color-mint);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.checks li.failed::before {
+  content: "failed";
+  color: var(--color-held);
+}
+
+.checks small {
+  color: var(--color-mute);
+}
+
+@media (max-width: 640px) {
+  .runs li,
+  .steps li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
   }
 }

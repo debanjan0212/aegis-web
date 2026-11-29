@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Ask: type a question, follow the run step by step, read the answer. The page keeps itself up to date.
+- A change waits for an admin, who sees exactly what would run and approves or refuses it.
+- The console's own "nothing here" page. The built-in one styled itself inline, which the content security policy refused.
+
 ## 0.1.0 (not tagged yet)
 
 - Sign-in through Keycloak, or any OpenID Connect provider, with PKCE and no stored secret

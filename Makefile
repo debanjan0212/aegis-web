@@ -53,4 +53,4 @@ image:
 # The same browser tests against the container image, started the way a cluster starts it: with read-only files.
 # It shares this machine's network to reach Keycloak on localhost, which Docker allows on Linux. CI runs this one.
 e2e-image: image
-	E2E_SERVER="docker run --rm --network host --read-only --env SESSION_SECRET --env HOSTNAME $(IMAGE)" $(MAKE) e2e
+	E2E_SERVER="docker run --rm --network host --read-only --env SESSION_SECRET --env HOSTNAME --env AGENTS_URL --env CLIO_URL $(IMAGE)" $(MAKE) e2e

@@ -9,5 +9,8 @@ export function config() {
     appUrl,
     sessionSecret: process.env.SESSION_SECRET ?? "",
     secureCookies: appUrl.startsWith("https://"),
+    // Where the agent service and the flight recorder are. Empty means this console runs without the agents.
+    agentsUrl: (process.env.AGENTS_URL ?? "").replace(/\/$/, ""),
+    clioUrl: (process.env.CLIO_URL ?? "").replace(/\/$/, ""),
   };
 }

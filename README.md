@@ -116,6 +116,50 @@ The Aegis console. People sign in here once, through Keycloak. An admin invites 
 | `make e2e` says port 3000 is already used                                | The browser tests start their own console                                                                             | Stop `make dev` or `make start` first                                                     |
 | `make e2e` says Chrome is not found                                      | The browser tests use the Google Chrome on your machine                                                               | Install Google Chrome                                                                     |
 
+## Runbook: asking the agents from the console
+
+![A change waiting for an admin, with every step of the run below it](docs/run-waiting.png)
+
+**Ask** takes a question in plain words. You land on the run's page and watch the steps arrive: what the model
+wanted, what the policy said, what the tool returned, the answer. When the agents want to change something, the run
+stops and an admin sees exactly what would run, with **Approve** and **Refuse**.
+
+### Before you start
+
+- The agent services are running: the agent service and the flight recorder at least. The cluster install in
+  [aegis-deploy](https://github.com/debanjan0212/aegis-deploy) brings all of them.
+- Keycloak gives the console's tokens the audience `aegis-api`. The realm in aegis-deploy does.
+
+### Do it
+
+Tell the console where the two services are, and start it:
+
+| Setting      | What it is                                   | Default                       |
+| ------------ | -------------------------------------------- | ----------------------------- |
+| `AGENTS_URL` | The agent service: questions and decisions   | empty: no Ask in this console |
+| `CLIO_URL`   | The flight recorder: every step of every run | empty                         |
+
+With `AGENTS_URL` empty the console works as before and shows no Ask.
+
+### After
+
+- **Ask** appears in the top bar for anyone in a group. Ask something, and the run's page opens.
+- The page keeps itself up to date while the run is working or waiting. Nobody has to reload.
+- A reader who asks for a change sees it waiting, with no button. An admin sees **Approve** and **Refuse**.
+- "Record intact" says nobody edited the run's record after it was written.
+- The console adds no rights of its own. Each call carries your own sign-in, and the agent service and the flight
+  recorder decide what you may do. A hidden button is not a rule; they check again.
+
+### If something goes wrong
+
+| What you see                                                     | Why                                                                              | Fix                                                                                              |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| There is no Ask in the top bar                                   | `AGENTS_URL` is not set, or your account is in no group                          | Set it and restart the console. Or ask an admin to add you to a group                            |
+| "The agents did not answer"                                      | The agent service or the flight recorder is not running, or the address is wrong | Check both services and the two settings                                                         |
+| "The agents did not accept your sign-in"                         | Your token lacks the audience `aegis-api`, or it ran out                         | Sign out and in. If it stays, check the realm has the `aegis-api audience` mapper on `aegis-web` |
+| "The question was not started, because it could not be recorded" | The flight recorder is down                                                      | Start it. Nothing was done                                                                       |
+| "That change was no longer waiting"                              | Someone decided it already, or ten minutes passed                                | Ask again                                                                                        |
+
 ## How sign-in works
 
 - The console holds no password and no client secret. Sign-in is OpenID Connect with PKCE, and the password is typed on the provider's page.
@@ -132,12 +176,15 @@ src/lib/oidc.ts               sign-in with any OpenID Connect provider
 src/lib/seal.ts               the encrypted session cookie
 src/lib/keycloak-admin.ts     people management. The one file that is Keycloak only
 src/lib/rules.ts              small decisions: who is an admin, which addresses are safe
+src/lib/agents.ts             asking the agents: the calls to the agent service and the flight recorder
+src/lib/ask-rules.ts          what a question, a run and a decision look like, and the words for them
 src/app/sign-in/              the sign-in page
 src/app/auth/                 the two addresses the provider sends the browser through
-src/app/(console)/            the pages behind sign-in: Overview and People
+src/app/(console)/            the pages behind sign-in: Overview, Ask, a run, and People
 src/instrumentation.ts        checks the settings when the server starts
 tests/unit/                   tests that need nothing running
 tests/e2e/console.spec.ts     the whole story in Chrome, against a real Keycloak
+tests/e2e/stand-in-agents.mjs in place of the agent services in the browser tests. It follows two fixed rules
 AGENTS.md                     written by `next dev`. It tells AI coding tools to read the Next.js docs in node_modules
 Dockerfile                    the container image: built with Node.js, run on an image with no shell
 Makefile                      every command
@@ -156,7 +203,9 @@ make e2e-image   # the same tests against the container image. Needs Docker on L
 ## Not here yet
 
 - Tenants. Organizations are switched on in the realm, and nothing in the console uses them yet.
-- Pages for the products. Overview lists the family, and none of them is wired in.
+- Pages for the other products. Ask is wired in; the rest of the family on Overview is not.
+- Answers that arrive word by word. Steps arrive as they happen; the answer arrives whole.
+- The browser tests use a stand-in for the agent services. The console against the real ones is tested by hand so far.
 - Removing or switching off a person from the console.
 - People management on Okta or Microsoft Entra.
 - Paging on People. It shows the first 500.
