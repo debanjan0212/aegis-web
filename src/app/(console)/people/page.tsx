@@ -55,7 +55,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
     <>
       <h1>People</h1>
       <p className="mt-1 text-mute">
-        {people.length} can sign in. {admins} can change things.
+        {people.length} {people.length === 1 ? "person" : "people"}, {admins} with admin access.
       </p>
 
       {notice && (
