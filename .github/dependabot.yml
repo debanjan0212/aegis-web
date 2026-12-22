@@ -1,6 +1,7 @@
 # Dependabot opens one pull request a month per kind of dependency, with every small update in it.
 # Big jumps (new major versions) are done by hand, so they are ignored here.
-# Security fixes are not affected: they still come at once, one by one.
+# Security fixes for packages are not affected: they still come at once, one by one. Base images have no such
+# alerts, so they are looked at every week.
 # Node.js stays on 24, the long-term line, and @types/node follows the oldest Node.js the console runs on.
 version: 2
 updates:
@@ -20,7 +21,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
