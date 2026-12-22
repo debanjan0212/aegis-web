@@ -1,17 +1,17 @@
 // The picture on the sign-in page: the Aegis family, each product on its orbit around the war room.
-// A lit dot is built. A hollow one is being built. It is a map of the family, not a status board.
+// It is a map of the family, not a status board.
 
 const CENTER = 320;
 const ORBITS = [96, 164, 232];
 
 export const PRODUCTS = [
-  { name: "Themis", what: "agent fleet", orbit: 0, angle: -38, built: true },
-  { name: "Argus", what: "root cause", orbit: 0, angle: 158, built: true },
-  { name: "IntentOps", what: "deploys", orbit: 1, angle: 212, built: true },
-  { name: "Iris", what: "models", orbit: 1, angle: 22, built: false },
-  { name: "Clio", what: "flight recorder", orbit: 1, angle: 72, built: false },
-  { name: "Janus", what: "change risk", orbit: 2, angle: -72, built: false },
-  { name: "Atlas", what: "paved road", orbit: 2, angle: 118, built: false },
+  { name: "Themis", what: "agent fleet", orbit: 0, angle: -38 },
+  { name: "Argus", what: "root cause", orbit: 0, angle: 158 },
+  { name: "IntentOps", what: "deploys", orbit: 1, angle: 212 },
+  { name: "Iris", what: "models", orbit: 1, angle: 22 },
+  { name: "Clio", what: "flight recorder", orbit: 1, angle: 72 },
+  { name: "Janus", what: "change risk", orbit: 2, angle: -72 },
+  { name: "Atlas", what: "paved road", orbit: 2, angle: 118 },
 ];
 
 function place(orbit: number, angle: number) {
@@ -25,7 +25,7 @@ export function Instrument() {
       className="instrument"
       viewBox="0 0 640 640"
       role="img"
-      aria-label="The Aegis family. Built: the Aegis war room, Themis, Argus and IntentOps. Being built: Iris, Clio, Janus and Atlas."
+      aria-label="The Aegis family: the war room, and Themis, Argus, IntentOps, Iris, Clio, Janus and Atlas around it."
     >
       <g className="arrive">
         <circle className="band turn" cx={CENTER} cy={CENTER} r={ORBITS[2] + 58} />
@@ -48,13 +48,8 @@ export function Instrument() {
           const left = x < CENTER;
           return (
             <g key={product.name}>
-              <circle className={product.built ? "station" : "station planned"} cx={x} cy={y} r="5.5" />
-              <text
-                className={product.built ? undefined : "planned-name"}
-                x={x + (left ? -14 : 14)}
-                y={y + 1}
-                textAnchor={left ? "end" : "start"}
-              >
+              <circle className="station" cx={x} cy={y} r="5.5" />
+              <text x={x + (left ? -14 : 14)} y={y + 1} textAnchor={left ? "end" : "start"}>
                 {product.name}
               </text>
               <text className="what" x={x + (left ? -14 : 14)} y={y + 16} textAnchor={left ? "end" : "start"}>
