@@ -1,36 +1,45 @@
-# Dependabot opens a pull request when a package, a pinned action or the shared workflow has an update or a security fix.
+# Dependabot opens one pull request a month per kind of dependency, with every small update in it.
+# Big jumps (new major versions) are done by hand, so they are ignored here.
+# Security fixes are not affected: they still come at once, one by one.
+# Node.js stays on 24, the long-term line, and @types/node follows the oldest Node.js the console runs on.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
-    # one pull request for the small updates, and one each for a new major version
     groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+      npm:
+        patterns: ["*"]
     ignore:
-      # These types follow the oldest Node.js the console runs on (engines in package.json), not the newest release.
-      - dependency-name: "@types/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-  # the two base images in the Dockerfile, which are pinned to an exact build
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
+    groups:
+      docker:
+        patterns: ["*"]
     ignore:
-      # Stay on Node.js 24, the long-term line. The image the console runs on is fixed to 24 by its name,
-      # so the image it is built with must not move to another line by itself.
-      - dependency-name: "library/node"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    # wait a week before proposing a new release, so a bad one has time to be caught and pulled
     cooldown:
       default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
