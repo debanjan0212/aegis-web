@@ -6,7 +6,7 @@ import { config } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Overview" };
 
-const FAMILY = [{ name: "Aegis", what: "war room", built: true }, ...PRODUCTS];
+const FAMILY = [{ name: "Aegis", what: "war room" }, ...PRODUCTS];
 
 const ACCESS = {
   admin: "You can change things. Today that means inviting people and moving them between admin and read.",
@@ -48,18 +48,13 @@ export default async function Overview() {
           <h2 className="label">The Aegis family</h2>
           <ul className="family mt-4">
             {FAMILY.map((product) => (
-              <li key={product.name} className={product.built ? undefined : "planned"}>
+              <li key={product.name}>
                 {product.name}
-                <small>
-                  {product.what}
-                  {!product.built && <span className="sr-only">, being built</span>}
-                </small>
+                <small>{product.what}</small>
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-sm text-mute">
-            Lit: built. Hollow: being built. Each one gets its own page here as it is wired in.
-          </p>
+          <p className="mt-5 text-sm text-mute">Each one gets its own page here as it is wired in.</p>
         </section>
       </div>
     </>

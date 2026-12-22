@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LocalTime } from "@/components/local-time";
 import { AgentsProblem, recentRuns } from "@/lib/agents";
 import { type Run, STATUS } from "@/lib/ask-rules";
 import { requireUser } from "@/lib/auth";
@@ -51,9 +52,7 @@ export default async function Ask() {
             <li key={run.id}>
               <Link href={`/runs/${run.id}`}>{run.question}</Link>
               <span className={`state ${run.status}`}>{STATUS[run.status]}</span>
-              <time dateTime={run.started}>
-                {new Date(run.started).toLocaleString("en-GB", { timeZone: "UTC" })} UTC
-              </time>
+              <LocalTime iso={run.started} />
             </li>
           ))}
         </ul>

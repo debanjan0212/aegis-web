@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Iris, Clio, Janus and Atlas are shown as part of the family. They were marked "being built" after they had shipped.
+- Recent questions show their time in the reader's own time zone, not UTC.
+
 ## 0.3.0
 
 - The approval card shows how risky the change is: a level, a score out of 100 and each reason with its points, as

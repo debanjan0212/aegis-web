@@ -47,9 +47,6 @@ export default async function SignIn({
 
       <figure>
         <Instrument />
-        <figcaption className="mt-2 text-center font-mono text-xs text-mute">
-          Lit: built. Hollow: being built.
-        </figcaption>
       </figure>
     </main>
   );

@@ -336,7 +336,7 @@ h1 {
   }
 }
 
-/* ---- the family list on the overview page. The same lit and hollow dots as the map on the sign-in page. */
+/* ---- the family list on the overview page. The same dots as the map on the sign-in page. */
 .family {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -357,16 +357,6 @@ h1 {
   border-radius: 50%;
   background: var(--color-ice);
   box-shadow: 0 0 8px rgb(88 213 255 / 0.9);
-}
-
-.family li.planned::before {
-  background: none;
-  border: 1.4px solid var(--color-mute);
-  box-shadow: none;
-}
-
-.family li.planned {
-  color: var(--color-mute);
 }
 
 .family small {
@@ -448,13 +438,6 @@ h1 {
   filter: drop-shadow(0 0 7px rgb(88 213 255 / 0.9));
 }
 
-.instrument .station.planned {
-  fill: var(--color-void);
-  stroke: var(--color-mute);
-  stroke-width: 1.4;
-  filter: none;
-}
-
 /* The dark outline keeps a name readable where an orbit passes behind it. */
 .instrument text {
   font: 400 15px var(--font-sans);
@@ -467,10 +450,6 @@ h1 {
 
 .instrument text.what {
   font: 400 10.5px var(--font-mono);
-  fill: var(--color-mute);
-}
-
-.instrument .planned-name {
   fill: var(--color-mute);
 }
 
